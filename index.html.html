@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexDesk — Cuestionario para despachos</title>
+<!--
+  INSTRUCCIONES DE USO:
+  1. Ve a https://formspree.io y crea una cuenta gratuita
+  2. Crea un nuevo formulario con tu email: clexai.legal@gmail.com
+  3. Copia el ID que te dan (algo como "xyzabcde")
+  4. Reemplaza "TU_ID_FORMSPREE" en la línea marcada con *** abajo
+  5. Sube este archivo a Vercel o compártelo directamente
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --wine:       #130A10;
+    --wine-mid:   #1E1018;
+    --mahogany:   #7B2418;
+    --mahogany-lt:#9B3422;
+    --gold:       #C49424;
+    --gold-lt:    #D4AE4A;
+    --cream:      #F8F4EE;
+    --off-white:  #FDFBF8;
+    --text-dark:  #1A0E17;
+    --text-mid:   #4A3845;
+    --text-muted: #8A7A85;
+    --border:     rgba(196,148,36,0.2);
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: 'Inter', sans-serif;
+    background: var(--wine);
+    color: var(--off-white);
+  }
+
+  /* ── LAYOUT ── */
+  .shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  .topbar {
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(196,148,36,0.15);
+    flex-shrink: 0;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--off-white);
+  }
+
+  .logo span { color: var(--gold); }
+
+  .topbar-sub {
+    font-size: 11px;
+    color: rgba(253,251,248,0.35);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    height: 2px;
+    background: rgba(196,148,36,0.12);
+    flex-shrink: 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mahogany), var(--gold));
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+
+  .card-wrap {
+    width: 100%;
+    max-width: 600px;
+    position: relative;
+    min-height: 340px;
+  }
+
+  /* ── STEP CARD ── */
+  .step {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    opacity: 0;
+    transform: translateX(40px);
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .step.active {
+    position: relative;
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+
+  .step.exit {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+
+  .step-num {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .step h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--off-white);
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  .step .hint {
+    font-size: 13px;
+    color: rgba(253,251,248,0.4);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  /* ── INPUTS ── */
+  textarea, input[type="text"], input[type="email"] {
+    width: 100%;
+    background: rgba(253,251,248,0.05);
+    border: 1px solid rgba(196,148,36,0.25);
+    border-radius: 3px;
+    color: var(--off-white);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    padding: 16px 18px;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    line-height: 1.6;
+  }
+
+  textarea { min-height: 110px; }
+
+  textarea:focus, input[type="text"]:focus, input[type="email"]:focus {
+    border-color: var(--gold);
+    background: rgba(253,251,248,0.08);
+  }
+
+  textarea::placeholder, input::placeholder {
+    color: rgba(253,251,248,0.2);
+  }
+
+  /* ── RADIO OPTIONS ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid rgba(196,148,36,0.2);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: rgba(253,251,248,0.03);
+  }
+
+  .opt:hover { border-color: rgba(196,148,36,0.5); background: rgba(253,251,248,0.06); }
+
+  .opt input[type="radio"] { display: none; }
+
+  .opt-dot {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(196,148,36,0.35);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s;
+  }
+
+  .opt-dot::after {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .opt.selected {
+    border-color: var(--gold);
+    background: rgba(196,148,36,0.08);
+  }
+
+  .opt.selected .opt-dot { border-color: var(--gold); }
+  .opt.selected .opt-dot::after { opacity: 1; transform: scale(1); }
+
+  .opt-label {
+    font-size: 14px;
+    color: var(--off-white);
+    line-height: 1.4;
+  }
+
+  /* ── PRICE RANGES ── */
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .price-opt {
+    padding: 16px;
+    border: 1px solid rgba(196,148,36,0.2);
+    border-radius: 3px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.2s, background 0.2s;
+    background: rgba(253,251,248,0.03);
+  }
+
+  .price-opt:hover { border-color: rgba(196,148,36,0.5); }
+
+  .price-opt.selected {
+    border-color: var(--gold);
+    background: rgba(196,148,36,0.08);
+  }
+
+  .price-opt input { display: none; }
+
+  .price-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 3px;
+  }
+
+  .price-desc {
+    font-size: 11px;
+    color: rgba(253,251,248,0.4);
+  }
+
+  /* ── NAV ── */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28px;
+  }
+
+  .btn-back {
+    background: none;
+    border: none;
+    color: rgba(253,251,248,0.35);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+  }
+
+  .btn-back:hover { color: rgba(253,251,248,0.7); }
+  .btn-back.hidden { visibility: hidden; }
+
+  .btn-next {
+    background: var(--mahogany);
+    border: none;
+    color: var(--off-white);
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 12px 28px;
+    cursor: pointer;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-next:hover { background: var(--mahogany-lt); transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+
+  .btn-next.gold {
+    background: var(--gold);
+    color: var(--wine);
+  }
+
+  .btn-next.gold:hover { background: var(--gold-lt); }
+
+  /* ── SUCCESS ── */
+  .success {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .success.show { display: block; }
+
+  .success-icon {
+    width: 64px; height: 64px;
+    background: rgba(196,148,36,0.1);
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    font-size: 26px;
+  }
+
+  .success h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--off-white);
+    margin-bottom: 14px;
+  }
+
+  .success p {
+    font-size: 14px;
+    color: rgba(253,251,248,0.5);
+    line-height: 1.75;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .success-divider {
+    width: 40px;
+    height: 2px;
+    background: var(--gold);
+    margin: 28px auto;
+    opacity: 0.5;
+  }
+
+  /* ── FOOTER ── */
+  .bottombar {
+    padding: 16px 40px;
+    border-top: 1px solid rgba(196,148,36,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .bottombar p {
+    font-size: 11px;
+    color: rgba(253,251,248,0.2);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── ERROR ── */
+  .field-error {
+    font-size: 11.5px;
+    color: #E05A3A;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .field-error.show { display: block; }
+
+  @media (max-width: 500px) {
+    .topbar { padding: 16px 20px; }
+    .main { padding: 32px 16px; }
+    .step h2 { font-size: 21px; }
+    .price-grid { grid-template-columns: 1fr; }
+    .bottombar { padding: 14px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">Lex<span>Desk</span></div>
+    <div class="topbar-sub">Investigación con despachos · 2026</div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="card-wrap" id="cardWrap">
+
+      <!-- STEP 0 — INTRO -->
+      <div class="step active" data-step="0">
+        <div class="step-num">Bienvenido</div>
+        <h2>Tu experiencia<br>da forma al producto</h2>
+        <p class="hint">Cinco preguntas, menos de tres minutos. Sin respuestas correctas ni incorrectas — solo tu perspectiva real como profesional del derecho.</p>
+        <div class="nav">
+          <button class="btn-back hidden"></button>
+          <button class="btn-next" onclick="goNext()">Empezar &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STEP 1 — NOMBRE -->
+      <div class="step" data-step="1">
+        <div class="step-num">Pregunta 1 de 5</div>
+        <h2>¿Cómo te llamas<br>y en qué tipo de despacho trabajas?</h2>
+        <p class="hint">Solo para contextualizar tu respuesta. Toda la información es confidencial.</p>
+        <input type="text" id="q1" placeholder="Nombre y tipo de despacho (ej. despacho boutique laboral, 3 abogados)" />
+        <div class="field-error" id="err1">Por favor, escribe tu nombre y despacho.</div>
+        <div class="nav">
+          <button class="btn-back" onclick="goBack()">&#8592; Atrás</button>
+          <button class="btn-next" onclick="goNext()">Siguiente &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 — GESTIÓN ACTUAL -->
+      <div class="step" data-step="2">
+        <div class="step-num">Pregunta 2 de 5</div>
+        <h2>¿Cómo organizáis ahora la documentación de los expedientes?</h2>
+        <p class="hint">Carpetas locales, nube, email, software específico... Cuéntame cómo funciona en el día a día.</p>
+        <textarea id="q2" placeholder="Ej. Usamos carpetas en el ordenador organizadas por cliente, con copias en un disco externo. El email funciona como archivo de facto..."></textarea>
+        <div class="field-error" id="err2">Por favor, escribe tu respuesta.</div>
+        <div class="nav">
+          <button class="btn-back" onclick="goBack()">&#8592; Atrás</button>
+          <button class="btn-next" onclick="goNext()">Siguiente &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 — DOLOR -->
+      <div class="step" data-step="3">
+        <div class="step-num">Pregunta 3 de 5</div>
+        <h2>¿Qué parte de la gestión documental os consume más tiempo de forma innecesaria?</h2>
+        <p class="hint">Buscar documentos, compartirlos con clientes, mantenerlos actualizados, encontrar versiones correctas...</p>
+        <div class="options">
+          <label class="opt" onclick="selectOpt(this,'q3')">
+            <input type="radio" name="q3" value="Buscar documentos entre carpetas y correos">
+            <div class="opt-dot"></div>
+            <div class="opt-label">Buscar documentos entre carpetas y correos</div>
+          </label>
+          <label class="opt" onclick="selectOpt(this,'q3')">
+            <input type="radio" name="q3" value="Compartir y enviar documentos a clientes">
+            <div class="opt-dot"></div>
+            <div class="opt-label">Compartir y enviar documentos a clientes</div>
+          </label>
+          <label class="opt" onclick="selectOpt(this,'q3')">
+            <input type="radio" name="q3" value="Controlar versiones y evitar duplicados">
+            <div class="opt-dot"></div>
+            <div class="opt-label">Controlar versiones y evitar duplicados</div>
+          </label>
+          <label class="opt" onclick="selectOpt(this,'q3')">
+            <input type="radio" name="q3" value="Saber en qué estado está cada expediente">
+            <div class="opt-dot"></div>
+            <div class="opt-label">Saber en qué estado está cada expediente</div>
+          </label>
+          <label class="opt" onclick="selectOpt(this,'q3')">
+            <input type="radio" name="q3" value="No tenemos un problema grave con esto">
+            <div class="opt-dot"></div>
+            <div class="opt-label">No tenemos un problema grave con esto</div>
+          </label>
+        </div>
+        <div class="field-error" id="err3">Por favor, elige una opción.</div>
+        <div class="nav">
+          <button class="btn-back" onclick="goBack()">&#8592; Atrás</button>
+          <button class="btn-next" onclick="goNext()">Siguiente &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 — PRECIO -->
+      <div class="step" data-step="4">
+        <div class="step-num">Pregunta 4 de 5</div>
+        <h2>Si existiera una solución que resolviese ese problema, ¿cuánto pagaríais al mes por ella?</h2>
+        <p class="hint">Por abogado del despacho. Sin compromiso, es solo para entender qué es razonable para vosotros.</p>
+        <div class="price-grid">
+          <label class="price-opt" onclick="selectPrice(this,'q4')">
+            <input type="radio" name="q4" value="Menos de 20€">
+            <div class="price-amount">&lt; 20€</div>
+            <div class="price-desc">/ mes por abogado</div>
+          </label>
+          <label class="price-opt" onclick="selectPrice(this,'q4')">
+            <input type="radio" name="q4" value="20–50€">
+            <div class="price-amount">20–50€</div>
+            <div class="price-desc">/ mes por abogado</div>
+          </label>
+          <label class="price-opt" onclick="selectPrice(this,'q4')">
+            <input type="radio" name="q4" value="50–100€">
+            <div class="price-amount">50–100€</div>
+            <div class="price-desc">/ mes por abogado</div>
+          </label>
+          <label class="price-opt" onclick="selectPrice(this,'q4')">
+            <input type="radio" name="q4" value="No pagaría">
+            <div class="price-amount" style="font-size:15px;padding-top:4px">No pagaría</div>
+            <div class="price-desc">Prefiero soluciones gratuitas</div>
+          </label>
+        </div>
+        <div class="field-error" id="err4">Por favor, elige una opción.</div>
+        <div class="nav">
+          <button class="btn-back" onclick="goBack()">&#8592; Atrás</button>
+          <button class="btn-next" onclick="goNext()">Siguiente &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STEP 5 — EMAIL -->
+      <div class="step" data-step="5">
+        <div class="step-num">Pregunta 5 de 5</div>
+        <h2>¿Quieres que te avisemos cuando esté disponible?</h2>
+        <p class="hint">Deja tu correo si quieres acceso anticipado y condiciones especiales como early adopter. Completamente opcional.</p>
+        <input type="email" id="q5" placeholder="tu@despacho.com (opcional)" />
+        <div class="nav">
+          <button class="btn-back" onclick="goBack()">&#8592; Atrás</button>
+          <button class="btn-next gold" onclick="submitForm()">Enviar respuestas &#10003;</button>
+        </div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="success" id="successScreen">
+        <div class="success-icon">✦</div>
+        <h2>Gracias por tu tiempo</h2>
+        <div class="success-divider"></div>
+        <p>Tu respuesta llega directamente a Cristian y dará forma al producto. Si has dejado tu correo, te avisaremos antes del lanzamiento con acceso prioritario.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="bottombar">
+    <p>LexDesk · Gestión inteligente para despachos · clexai.legal@gmail.com</p>
+  </div>
+
+</div>
+
+<script>
+  // *** REEMPLAZA "TU_ID_FORMSPREE" con tu ID real de formspree.io ***
+  const FORMSPREE_ID = "meeblnog";
+  const TOTAL_STEPS = 5;
+  let current = 0;
+
+  const fill = document.getElementById('progressFill');
+
+  function updateProgress() {
+    const pct = current === 0 ? 0 : Math.round((current / TOTAL_STEPS) * 100);
+    fill.style.width = pct + '%';
+  }
+
+  function getStep(n) {
+    return document.querySelector(`.step[data-step="${n}"]`);
+  }
+
+  function validate(step) {
+    // Clear previous errors
+    document.querySelectorAll('.field-error').forEach(e => e.classList.remove('show'));
+
+    if (step === 1) {
+      const v = document.getElementById('q1').value.trim();
+      if (!v) { document.getElementById('err1').classList.add('show'); return false; }
+    }
+    if (step === 2) {
+      const v = document.getElementById('q2').value.trim();
+      if (!v) { document.getElementById('err2').classList.add('show'); return false; }
+    }
+    if (step === 3) {
+      const checked = document.querySelector('input[name="q3"]:checked');
+      if (!checked) { document.getElementById('err3').classList.add('show'); return false; }
+    }
+    if (step === 4) {
+      const checked = document.querySelector('input[name="q4"]:checked');
+      if (!checked) { document.getElementById('err4').classList.add('show'); return false; }
+    }
+    return true;
+  }
+
+  function goNext() {
+    if (!validate(current)) return;
+    const old = getStep(current);
+    current++;
+    const nw = getStep(current);
+    old.classList.add('exit');
+    setTimeout(() => { old.classList.remove('active','exit'); }, 380);
+    setTimeout(() => { nw.classList.add('active'); }, 50);
+    updateProgress();
+  }
+
+  function goBack() {
+    if (current === 0) return;
+    const old = getStep(current);
+    current--;
+    const nw = getStep(current);
+    old.style.transform = 'translateX(40px)';
+    old.classList.remove('active');
+    setTimeout(() => { old.style.transform = ''; }, 10);
+    nw.classList.add('active');
+    updateProgress();
+  }
+
+  function selectOpt(el, name) {
+    document.querySelectorAll(`.opt`).forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    el.querySelector('input[type="radio"]').checked = true;
+    document.getElementById('err3').classList.remove('show');
+  }
+
+  function selectPrice(el, name) {
+    document.querySelectorAll('.price-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    el.querySelector('input[type="radio"]').checked = true;
+    document.getElementById('err4').classList.remove('show');
+  }
+
+  async function submitForm() {
+    const formData = new FormData();
+    formData.append('nombre_despacho', document.getElementById('q1').value.trim());
+    formData.append('gestion_actual',  document.getElementById('q2').value.trim());
+    formData.append('mayor_problema',  document.querySelector('input[name="q3"]:checked')?.value || '—');
+    formData.append('precio_dispuesto',document.querySelector('input[name="q4"]:checked')?.value || '—');
+    formData.append('email_contacto',  document.getElementById('q5').value.trim() || '(no dejó email)');
+
+    const btn = document.querySelector('.btn-next.gold');
+    btn.textContent = 'Enviando...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: formData
+      });
+
+      if (res.ok) {
+        getStep(current).classList.remove('active');
+        document.getElementById('successScreen').classList.add('show');
+        fill.style.width = '100%';
+      } else {
+        const json = await res.json();
+        console.error('Formspree error:', json);
+        btn.textContent = 'Error — inténtalo de nuevo';
+        btn.disabled = false;
+      }
+    } catch(e) {
+      console.error('Network error:', e);
+      btn.textContent = 'Error de red — inténtalo de nuevo';
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
